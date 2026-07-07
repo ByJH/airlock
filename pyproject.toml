@@ -1,0 +1,45 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "airlock"
+version = "0.1.0"
+description = "A security gate for agent extensions: audit a skill, MCP server, or repo before it touches your agent."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "ByJH" }]
+keywords = ["agents", "security", "mcp", "agent-skills", "adk", "prompt-injection"]
+
+dependencies = [
+    "google-adk>=2.3,<3",
+    "google-genai>=1.0",
+    "pyyaml>=6.0",
+    "python-dotenv>=1.0",
+]
+
+[project.optional-dependencies]
+sandbox = ["docker>=7.0"]
+server = ["fastapi>=0.110", "uvicorn[standard]>=0.29"]
+dev = ["pytest>=8.0", "ruff>=0.5"]
+
+[project.scripts]
+airlock = "airlock.cli:main"
+airlock-mcp = "airlock.mcp_server:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"airlock.policy" = ["*.yaml"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+# Fixtures and demo artifacts are deliberately non-idiomatic sample code (they
+# stand in for skills we audit), so they are not held to the project's lint.
+extend-exclude = ["eval/fixtures", "examples"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]

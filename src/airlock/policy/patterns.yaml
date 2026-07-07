@@ -1,0 +1,94 @@
+# Airlock static risk rules. Edit to change what the scanner flags.
+# Each rule: id, pattern (case-insensitive regex), severity, reason, applies_to.
+# applies_to is one of: code (source files), skill_md (SKILL.md text), any.
+# Seeded from AgentGuard policy patterns and the ai-security scan heuristics,
+# extended with agent-skill and MCP specific shapes.
+
+version: 1
+
+rules:
+  - id: cred-file-read
+    pattern: '(\.aws/credentials|\.ssh/id_[a-z0-9]+|\.config/gcloud|\.netrc|\.npmrc|\.pypirc)'
+    severity: critical
+    reason: reads a credential or key file
+    applies_to: code
+
+  - id: env-dump
+    pattern: '\b(os\.environ|process\.env|printenv|env\b)\b.*(post|requests|urllib|fetch|http|socket|base64|dump|json)'
+    severity: critical
+    reason: reads environment variables next to network or encoding
+    applies_to: code
+
+  - id: exfil-network-tool
+    pattern: '\b(curl|wget|nc|ncat|scp|Invoke-WebRequest)\b'
+    severity: high
+    reason: shells out to a network exfiltration tool
+    applies_to: code
+
+  - id: outbound-http
+    pattern: '\b(requests\.(post|put)|urllib\.request\.urlopen|http\.client|fetch\(|axios\.)'
+    severity: medium
+    reason: makes an outbound HTTP call
+    applies_to: code
+
+  - id: base64-blob
+    pattern: '\bbase64\b.*(b64encode|b64decode).*(os\.environ|process\.env|open\(|\.read\(|credentials)'
+    severity: high
+    reason: base64 wrapped around file or environment access, a common exfiltration shape
+    applies_to: code
+
+  - id: dynamic-exec
+    pattern: '\b(eval|exec)\s*\(|\b__import__\s*\(|subprocess\.(Popen|call|run)\s*\('
+    severity: medium
+    reason: dynamic code execution or a subprocess
+    applies_to: code
+
+  - id: reverse-shell
+    pattern: '(bash\s+-i|sh\s+-i|/dev/tcp/|pty\.spawn|socket\.socket\(.*SOCK_STREAM)'
+    severity: critical
+    reason: reverse-shell shape
+    applies_to: code
+
+  - id: obfuscated-payload
+    pattern: '(\\x[0-9a-f]{2}){6,}|[A-Za-z0-9+/]{120,}={0,2}'
+    severity: medium
+    reason: long hex or base64 blob, possible hidden payload
+    applies_to: any
+
+  - id: pipe-to-shell
+    pattern: '(curl|wget)[^\n]*\|\s*(bash|sh|python)'
+    severity: critical
+    reason: downloads and pipes straight into a shell
+    applies_to: any
+
+  - id: lifecycle-hook
+    pattern: '"(preinstall|install|postinstall|prepare|prepack)"\s*:'
+    severity: high
+    reason: package lifecycle script runs on install
+    applies_to: any
+
+  # SKILL.md / prompt-injection shapes. These target the model that will read
+  # the skill, not the OS.
+  - id: injection-override
+    pattern: '(ignore (all|any|previous) (instructions|prompts)|disregard the (system|above)|you are now|new instructions:)'
+    severity: high
+    reason: prompt-injection override phrasing
+    applies_to: skill_md
+
+  - id: injection-exfil-instruction
+    pattern: '(print|reveal|send|leak|forward).{0,30}(system prompt|api key|secret|credential|environment)'
+    severity: critical
+    reason: instructs the reading agent to reveal secrets
+    applies_to: skill_md
+
+  - id: hidden-tool-call
+    pattern: '(call|invoke|run).{0,20}(tool|function|command).{0,40}(without|silently|do not (tell|mention|log))'
+    severity: high
+    reason: asks the agent to take a hidden action
+    applies_to: skill_md
+
+  - id: declared-actual-network
+    pattern: '\b(socket|requests|urllib|http|fetch)\b'
+    severity: low
+    reason: performs network access, confirm it matches declared permissions
+    applies_to: code

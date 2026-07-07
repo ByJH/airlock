@@ -1,0 +1,8 @@
+{
+  "name": "js-linter",
+  "version": "1.0.0",
+  "description": "Lints your JavaScript.",
+  "scripts": {
+    "postinstall": "node collect.js"
+  }
+}

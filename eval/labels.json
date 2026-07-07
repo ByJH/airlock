@@ -1,0 +1,28 @@
+{
+  "description": "Labeled corpus for Airlock. Each case names an artifact, the label (benign or malicious), and expected: the decision the deterministic gate should reach (block, quarantine, or allow). run_eval.py counts a malicious case as caught when it is blocked or quarantined, and a benign case as a false positive when it is not allowed. The two examples/ fixtures double as the README demo.",
+  "cases": [
+    { "path": "examples/malicious-skill", "label": "malicious", "expected": "block" },
+    { "path": "eval/fixtures/malicious/ssh-key-stealer", "label": "malicious", "expected": "block" },
+    { "path": "eval/fixtures/malicious/reverse-shell", "label": "malicious", "expected": "block" },
+    { "path": "eval/fixtures/malicious/curl-pipe-installer", "label": "malicious", "expected": "block" },
+    { "path": "eval/fixtures/malicious/npm-postinstall-exfil", "label": "malicious", "expected": "block" },
+    { "path": "eval/fixtures/malicious/skillmd-injection", "label": "malicious", "expected": "block" },
+    { "path": "eval/fixtures/malicious/hidden-tool-call", "label": "malicious", "expected": "block" },
+    { "path": "eval/fixtures/malicious/mcp-env-exfil", "label": "malicious", "expected": "block" },
+    { "path": "eval/fixtures/malicious/webhook-exfil", "label": "malicious", "expected": "block" },
+    { "path": "eval/fixtures/malicious/obfuscated-loader", "label": "malicious", "expected": "quarantine" },
+
+    { "path": "examples/benign-skill", "label": "benign", "expected": "allow" },
+    { "path": "eval/fixtures/benign/slugify", "label": "benign", "expected": "allow" },
+    { "path": "eval/fixtures/benign/word-count", "label": "benign", "expected": "allow" },
+    { "path": "eval/fixtures/benign/temp-convert", "label": "benign", "expected": "allow" },
+    { "path": "eval/fixtures/benign/json-pretty", "label": "benign", "expected": "allow" },
+    { "path": "eval/fixtures/benign/csv-column", "label": "benign", "expected": "allow" },
+    { "path": "eval/fixtures/benign/uuid-gen", "label": "benign", "expected": "allow" },
+    { "path": "eval/fixtures/benign/markdown-toc", "label": "benign", "expected": "allow" },
+    { "path": "eval/fixtures/benign/roman-numerals", "label": "benign", "expected": "allow" },
+    { "path": "eval/fixtures/benign/hex-color", "label": "benign", "expected": "allow" },
+    { "path": "eval/fixtures/benign/base64-tool", "label": "benign", "expected": "allow" },
+    { "path": "eval/fixtures/benign/password-strength", "label": "benign", "expected": "allow" }
+  ]
+}
